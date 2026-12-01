@@ -69,6 +69,7 @@ Debes desarrollar un programa que genere un climograma (gráfico de temperaturas
 2. Mostrará los datos de la forma siguiente:
 
     **Representación Horizontal:**
+
     * Muestra el nombre completo del mes (en el idioma elegido).
     * A su derecha, dibuja una barra de asteriscos `*` proporcional a la temperatura (1 asterisco = 1 grado).
     * Muestra el valor numérico al final.
