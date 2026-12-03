@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>¿Qué estructura uso? — UD4 Programación DAM</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body { font-family: 'Poppins', sans-serif; background: #f8fafc; }
+
+        .btn-struct {
+            transition: all .18s;
+            border: 2px solid #e2e8f0;
+            cursor: pointer;
+        }
+        .btn-struct:hover { border-color: #94a3b8; background: #f1f5f9; }
+        .btn-struct.selected  { border-color: #6366f1; background: #eef2ff; color: #4338ca; }
+        .btn-struct.correct   { border-color: #22c55e; background: #f0fdf4; color: #15803d; }
+        .btn-struct.wrong     { border-color: #ef4444; background: #fef2f2; color: #b91c1c; }
+
+        .answer-box { display: none; animation: fadeIn .3s; }
+        .answer-box.show { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: translateY(0); } }
+
+        .badge {
+            display: inline-flex; align-items: center; gap: 5px;
+            font-size: 11px; font-weight: 600; padding: 3px 10px;
+            border-radius: 999px; letter-spacing: .03em;
+        }
+
+        .prog-bar { height: 6px; background: #e2e8f0; border-radius: 3px; overflow: hidden; }
+        .prog-fill { height: 100%; border-radius: 3px; transition: width .4s; background: linear-gradient(90deg, #6366f1, #8b5cf6); }
+
+        .nav-btn {
+            transition: all .15s; cursor: pointer;
+            display: inline-flex; align-items: center; gap: 7px;
+        }
+        .nav-btn:active { transform: scale(.97); }
+    </style>
+</head>
+<body class="min-h-screen p-4 md:p-8">
+
+    <!-- Header -->
+    <div class="max-w-3xl mx-auto mb-8 text-center">
+        <div class="inline-flex items-center gap-2 bg-indigo-100 text-indigo-700 px-4 py-1.5 rounded-full text-sm font-semibold mb-4">
+            <i class="fa-solid fa-layer-group"></i> UD4 · Estructuras de datos dinámicas
+        </div>
+        <h1 class="text-3xl font-bold text-slate-800 mb-2">¿Qué estructura de datos usarías?</h1>
+        <p class="text-slate-500 text-sm">Lee el problema, elige la estructura y razona tu respuesta.</p>
+    </div>
+
+    <!-- Progress -->
+    <div class="max-w-3xl mx-auto mb-6">
+        <div class="flex justify-between items-center mb-2">
+            <span class="text-xs font-semibold text-slate-500" id="prog-label">Caso 1 de 14</span>
+            <span class="text-xs font-semibold text-indigo-600" id="score-label">0 / 0 correctas</span>
+        </div>
+        <div class="prog-bar"><div class="prog-fill" id="prog-fill" style="width:7%"></div></div>
+    </div>
+
+    <!-- Card -->
+    <div class="max-w-3xl mx-auto" id="card-area"></div>
+
+    <!-- Navigation -->
+    <div class="max-w-3xl mx-auto mt-5 flex justify-between items-center">
+        <button class="nav-btn bg-white border border-slate-200 text-slate-600 font-semibold text-sm px-5 py-2.5 rounded-xl hover:bg-slate-50" id="btn-prev" onclick="go(-1)">
+            <i class="fa-solid fa-arrow-left"></i> Anterior
+        </button>
+        <div class="flex gap-2" id="dot-nav"></div>
+        <button class="nav-btn bg-indigo-600 text-white font-semibold text-sm px-5 py-2.5 rounded-xl hover:bg-indigo-700" id="btn-next" onclick="go(1)">
+            Siguiente <i class="fa-solid fa-arrow-right"></i>
+        </button>
+    </div>
+
+    <!-- Legend -->
+    <div class="max-w-3xl mx-auto mt-10 bg-white border border-slate-100 rounded-2xl p-5">
+        <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-4">Referencia rápida</p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+            <div class="flex items-start gap-3 p-3 rounded-xl bg-slate-50">
+                <i class="fa-solid fa-table-columns text-slate-500 mt-0.5"></i>
+                <div><span class="font-semibold text-slate-700">Array / Matriz</span>
+                <p class="text-slate-500 text-xs mt-0.5">Tamaño fijo y conocido. Array → 1D. Matriz → cuadrícula 2D.</p></div>
+            </div>
+            <div class="flex items-start gap-3 p-3 rounded-xl bg-indigo-50">
+                <i class="fa-solid fa-list text-indigo-500 mt-0.5"></i>
+                <div><span class="font-semibold text-indigo-700">Lista (ArrayList)</span>
+                <p class="text-slate-500 text-xs mt-0.5">Tamaño dinámico. Orden importa. Permite duplicados.</p></div>
+            </div>
+            <div class="flex items-start gap-3 p-3 rounded-xl bg-emerald-50">
+                <i class="fa-solid fa-circle-check text-emerald-500 mt-0.5"></i>
+                <div><span class="font-semibold text-emerald-700">Conjunto (HashSet)</span>
+                <p class="text-slate-500 text-xs mt-0.5">Sin duplicados. Sin orden garantizado. Solo pertenencia.</p></div>
+            </div>
+            <div class="flex items-start gap-3 p-3 rounded-xl bg-amber-50">
+                <i class="fa-solid fa-key text-amber-500 mt-0.5"></i>
+                <div><span class="font-semibold text-amber-700">Mapa (HashMap)</span>
+                <p class="text-slate-500 text-xs mt-0.5">Pares clave → valor. Claves únicas. Acceso directo por clave.</p></div>
+            </div>
+        </div>
+    </div>
+
+<script>
+const STRUCTS = [
+    { label: "Array", icon: "fa-grip-lines", color: "text-slate-600" },
+    { label: "Matriz", icon: "fa-border-all", color: "text-slate-600" },
+    { label: "Lista (ArrayList)", icon: "fa-list", color: "text-indigo-600" },
+    { label: "Conjunto (HashSet)", icon: "fa-circle-check", color: "text-emerald-600" },
+    { label: "Mapa (HashMap)", icon: "fa-key", color: "text-amber-600" },
+];
+
+const ANSWER_BADGE = {
+    "Array":             { bg: "bg-slate-100",  text: "text-slate-700",  icon: "fa-grip-lines"  },
+    "Matriz":            { bg: "bg-slate-100",  text: "text-slate-700",  icon: "fa-border-all"  },
+    "Lista (ArrayList)": { bg: "bg-indigo-100", text: "text-indigo-700", icon: "fa-list"        },
+    "Conjunto (HashSet)":{ bg: "bg-emerald-100",text: "text-emerald-700",icon: "fa-circle-check"},
+    "Mapa (HashMap)":    { bg: "bg-amber-100",  text: "text-amber-700",  icon: "fa-key"         },
+};
+
+const CASES = [
+    // ── ORIGINALES ──────────────────────────────────────────────────────────
+    {
+        title: "Una aplicación de música guarda la lista de reproducción del usuario. Las canciones se reproducen en orden y el usuario puede añadir la misma canción varias veces.",
+        answer: "Lista (ArrayList)",
+        why: "El orden de reproducción importa, se permiten duplicados y el tamaño cambia según el usuario añade o elimina canciones. No sabemos de antemano cuántas habrá."
+    },
+    {
+        title: "Un parking registra las matrículas de los coches que hay dentro en este momento. Solo necesita saber si un coche está o no está aparcado.",
+        answer: "Conjunto (HashSet)",
+        why: "Cada matrícula es única. No importa el orden, solo la pertenencia. El Set garantiza unicidad automáticamente y ofrece <code>contains()</code> muy rápido."
+    },
+    {
+        title: "Una agenda telefónica del móvil almacena el nombre de cada contacto y su número de teléfono, de forma que dado un nombre se pueda recuperar el número al instante.",
+        answer: "Mapa (HashMap)",
+        why: "Necesitamos asociar una clave (nombre) con un valor (teléfono). El acceso directo por clave es exactamente el propósito del Map."
+    },
+    {
+        title: "Un profesor necesita guardar las notas del examen de sus 28 alumnos. El número de alumnos es fijo para todo el curso.",
+        answer: "Array",
+        why: "El tamaño es conocido y fijo desde el principio. Un array es más eficiente que una colección dinámica cuando no hay redimensionado y el acceso posicional es suficiente."
+    },
+    {
+        title: "Una web de e-commerce recoge los correos electrónicos de los usuarios que se suscriben a su newsletter. No puede enviar el mismo correo dos veces al mismo destinatario.",
+        answer: "Conjunto (HashSet)",
+        why: "El requisito clave es la unicidad: ningún email repetido. El Set lo garantiza sin código adicional; <code>add()</code> devuelve <code>false</code> si el email ya existía."
+    },
+    {
+        title: "Un videojuego guarda la puntuación de cada jugador en una tabla de clasificación, de modo que dado el nombre de un jugador se pueda consultar su puntuación directamente.",
+        answer: "Mapa (HashMap)",
+        why: "La relación es clave→valor: nombre del jugador → puntuación. <code>get(\"SnipeKing\")</code> devuelve la puntuación en tiempo constante. Los valores (puntuaciones) sí pueden repetirse."
+    },
+    {
+        title: "Una clínica gestiona la cola de espera de pacientes. Los pacientes llegan en momentos distintos y se atienden por orden de llegada. Pueden llegar nuevos pacientes en cualquier momento.",
+        answer: "Lista (ArrayList)",
+        why: "El orden de llegada importa (FIFO). La lista crece dinámicamente cuando llegan pacientes y se elimina el primero al ser atendido. Un array no sirve porque el tamaño varía continuamente."
+    },
+    // ── NUEVOS ──────────────────────────────────────────────────────────────
+    {
+        title: "Un colegio tiene un horario semanal con 6 horas diarias y 5 días lectivos. Cada celda indica la asignatura que se imparte en ese momento.",
+        answer: "Matriz",
+        why: "La información se organiza en una cuadrícula 2D de tamaño fijo (6 filas × 5 columnas). Una matriz <code>String[6][5]</code> modela perfectamente la estructura de un horario."
+    },
+    {
+        title: "Un sistema antifraude bloquea IPs de atacantes. Cuando llega una petición, solo necesita comprobar en milisegundos si esa IP ya está bloqueada.",
+        answer: "Conjunto (HashSet)",
+        why: "Solo importa si una IP está o no en la lista negra. El Set ofrece <code>contains()</code> en tiempo casi constante y garantiza que no hay duplicados, aunque la misma IP intente añadirse dos veces."
+    },
+    {
+        title: "Un supermercado gestiona su stock: para cada producto (identificado por su código de barras) necesita saber cuántas unidades quedan en almacén.",
+        answer: "Mapa (HashMap)",
+        why: "La relación es código de barras (clave única) → unidades (valor). <code>get(codigoBarras)</code> devuelve el stock en tiempo constante. Las claves son únicas pero los valores (cantidad) pueden coincidir."
+    },
+    {
+        title: "Una app meteorológica registra la temperatura de cada una de las últimas 24 horas, una medición por hora. El número de mediciones nunca cambia.",
+        answer: "Array",
+        why: "Exactamente 24 valores, tamaño fijo y conocido. Un <code>double[24]</code> es más directo y eficiente que una lista dinámica para un conjunto de datos con cardinalidad constante."
+    },
+    {
+        title: "Un juego de ajedrez digital representa el tablero: una cuadrícula de 8×8 casillas donde cada casilla puede contener una pieza o estar vacía.",
+        answer: "Matriz",
+        why: "El tablero es una estructura rectangular 2D de tamaño fijo (8×8). Una <code>String[8][8]</code> modela de forma natural la posición de cada pieza usando sus coordenadas de fila y columna."
+    },
+    {
+        title: "Un editor de artículos permite añadir etiquetas (tags) a cada post. Un artículo no puede tener la misma etiqueta dos veces y el orden de las etiquetas no importa.",
+        answer: "Conjunto (HashSet)",
+        why: "El requisito de unicidad sin orden relevante es la firma del Set. Intentar añadir una etiqueta duplicada simplemente no hace nada, sin necesidad de comprobaciones manuales."
+    },
+    {
+        title: "Un gestor de biblioteca almacena sus libros. Cada libro tiene un ISBN único y el sistema debe permitir buscar los datos de un libro directamente por su ISBN.",
+        answer: "Mapa (HashMap)",
+        why: "El ISBN actúa como clave única que apunta a los datos del libro (valor). <code>get(isbn)</code> devuelve la ficha del libro de forma instantánea, sin necesidad de recorrer una lista entera."
+    },
+];
+
+let current = 0;
+let states = new Array(CASES.length).fill(null); // null | 'correct' | 'wrong'
+let revealed = new Array(CASES.length).fill(false);
+
+function correctCount() { return states.filter(s => s === 'correct').length; }
+function attemptCount() { return states.filter(s => s !== null).length; }
+
+function updateProgress() {
+    const idx = current;
+    document.getElementById('prog-label').textContent = `Caso ${idx+1} de ${CASES.length}`;
+    document.getElementById('prog-fill').style.width = `${((idx+1)/CASES.length)*100}%`;
+    document.getElementById('score-label').textContent = `${correctCount()} / ${attemptCount()} correctas`;
+    document.getElementById('btn-prev').style.opacity = idx === 0 ? '.4' : '1';
+    document.getElementById('btn-prev').style.pointerEvents = idx === 0 ? 'none' : 'auto';
+    const isLast = idx === CASES.length - 1;
+    const nb = document.getElementById('btn-next');
+    nb.innerHTML = isLast
+        ? '<i class="fa-solid fa-rotate-left"></i> Reiniciar'
+        : 'Siguiente <i class="fa-solid fa-arrow-right"></i>';
+    nb.onclick = isLast ? restart : () => go(1);
+    renderDots();
+}
+
+function renderDots() {
+    const nav = document.getElementById('dot-nav');
+    nav.innerHTML = '';
+    CASES.forEach((_, i) => {
+        const d = document.createElement('button');
+        const st = states[i];
+        d.className = `w-2.5 h-2.5 rounded-full transition-all ${
+            i === current ? 'bg-indigo-600 scale-125' :
+            st === 'correct' ? 'bg-emerald-400' :
+            st === 'wrong'   ? 'bg-red-400' :
+            revealed[i]      ? 'bg-slate-400' :
+            'bg-slate-200'
+        }`;
+        d.onclick = () => { current = i; render(); };
+        d.title = `Caso ${i+1}`;
+        nav.appendChild(d);
+    });
+}
+
+function render() {
+    const c = CASES[current];
+    const ab = ANSWER_BADGE[c.answer];
+    const isRevealed = revealed[current];
+    const myState = states[current];
+
+    const btns = STRUCTS.map(s => {
+        let cls = 'btn-struct';
+        if (isRevealed) {
+            cls += s.label === c.answer ? ' correct' : (s.label === findSelected() ? ' wrong' : '');
+        } else if (myState !== null && s.label === findSelected()) {
+            cls += myState === 'correct' ? ' correct' : ' wrong';
+        }
+        return `<button class="btn-struct ${cls} flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-700 bg-white"
+            onclick="select('${s.label.replace(/'/g,"\\'")}')">
+            <i class="fa-solid ${s.icon} text-xs"></i>${s.label}</button>`;
+    }).join('');
+
+    const ansHtml = `
+        <div class="answer-box ${isRevealed ? 'show' : ''} mt-4 bg-slate-50 border border-slate-100 rounded-2xl p-4">
+            <div class="flex items-center gap-2 mb-2">
+                <span class="badge ${ab.bg} ${ab.text}"><i class="fa-solid ${ab.icon} text-xs"></i>${c.answer}</span>
+                <span class="text-xs font-semibold text-slate-400">— Respuesta correcta</span>
+            </div>
+            <p class="text-sm text-slate-600 leading-relaxed">${c.why}</p>
+        </div>`;
+
+    document.getElementById('card-area').innerHTML = `
+        <div class="bg-white border border-slate-100 rounded-2xl shadow-sm p-6 md:p-8">
+            <div class="flex items-center gap-2 mb-4">
+                <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Caso ${current+1}</span>
+                ${myState === 'correct' ? '<span class="badge bg-emerald-100 text-emerald-700 ml-auto"><i class="fa-solid fa-check text-xs"></i>Correcto</span>'
+                : myState === 'wrong'   ? '<span class="badge bg-red-100 text-red-700 ml-auto"><i class="fa-solid fa-xmark text-xs"></i>Incorrecto</span>'
+                : isRevealed            ? '<span class="badge bg-slate-100 text-slate-500 ml-auto"><i class="fa-solid fa-eye text-xs"></i>Revelado</span>'
+                : ''}
+            </div>
+            <p class="text-slate-800 font-semibold text-lg leading-snug mb-6">${c.title}</p>
+            <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-3">Elige la estructura</p>
+            <div class="flex flex-wrap gap-2 mb-4">${btns}</div>
+            ${ansHtml}
+            ${!isRevealed ? `<button onclick="reveal()" class="mt-4 text-sm text-indigo-600 font-semibold hover:underline flex items-center gap-1.5">
+                <i class="fa-solid fa-eye text-xs"></i> Revelar respuesta</button>` : ''}
+        </div>`;
+
+    updateProgress();
+}
+
+function findSelected() {
+    // Check which struct was chosen for current case (stored in states + selection)
+    return window._selected && window._selected[current];
+}
+
+window._selected = {};
+
+function select(label) {
+    const c = CASES[current];
+    if (revealed[current]) return;
+    window._selected[current] = label;
+    const isCorrect = label === c.answer;
+    states[current] = isCorrect ? 'correct' : 'wrong';
+    if (isCorrect) revealed[current] = true;
+    render();
+    if (!isCorrect) {
+        // shake animation hint
+        setTimeout(() => {
+            const wrongBtns = document.querySelectorAll('.btn-struct.wrong');
+            wrongBtns.forEach(b => {
+                b.style.transform = 'translateX(-4px)';
+                setTimeout(() => b.style.transform = 'translateX(4px)', 80);
+                setTimeout(() => b.style.transform = '', 160);
+            });
+        }, 10);
+    }
+}
+
+function reveal() {
+    revealed[current] = true;
+    render();
+}
+
+function go(dir) {
+    current = Math.max(0, Math.min(CASES.length - 1, current + dir));
+    render();
+}
+
+function restart() {
+    current = 0;
+    states = new Array(CASES.length).fill(null);
+    revealed = new Array(CASES.length).fill(false);
+    window._selected = {};
+    render();
+}
+
+render();
+</script>
+</body>
+</html>
